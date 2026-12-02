@@ -1,0 +1,8 @@
+[Unit]
+Description=Monthly Backup Mailer timer
+[Timer]
+OnCalendar=*-*-01 03:00:00
+Persistent=true
+Unit=monthly-backup.service
+[Install]
+WantedBy=timers.target

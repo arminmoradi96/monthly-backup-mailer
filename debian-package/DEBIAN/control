@@ -1,0 +1,12 @@
+Package: monthly-backup-mailer
+Version: 1.0.3
+Section: admin
+Priority: optional
+Architecture: all
+Depends: python3, systemd, debconf (>= 1.5)
+Suggests: gnupg
+Maintainer: arminmoradi96 <arminmoradi96@users.noreply.github.com>
+Description: Monthly ZIP backup of configurable paths sent by SMTP
+ Creates a ZIP archive of the paths listed in
+ /etc/monthly-backup/backup_paths.txt on the first day of each month and
+ sends it by email. Optional GPG encryption and an attachment size limit.

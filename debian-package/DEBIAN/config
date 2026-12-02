@@ -1,0 +1,8 @@
+#!/bin/sh
+set -e
+. /usr/share/debconf/confmodule
+for key in smtp_host smtp_port smtp_user smtp_pass starttls mail_from mail_from_name mail_to mail_subject run_time max_size gpg_recipient; do
+  db_input high "monthly-backup-mailer/$key" || true
+  db_go || true
+done
+db_stop

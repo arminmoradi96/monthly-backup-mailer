@@ -1,0 +1,61 @@
+#!/bin/sh
+set -e
+if [ "$1" = configure ]; then
+ . /usr/share/debconf/confmodule
+ umask 077
+ mkdir -p /etc/monthly-backup
+ tmp=$(mktemp /etc/monthly-backup/config.conf.XXXXXX)
+ trap 'rm -f "$tmp"' EXIT
+ export MB_TARGET="$tmp"
+ for field in smtp_host smtp_port smtp_user smtp_pass starttls mail_from mail_from_name mail_to mail_subject run_time max_size gpg_recipient; do
+  db_get "monthly-backup-mailer/$field"
+  export "MB_$field=$RET"
+ done
+ /usr/bin/python3 - <<'PYCONF'
+import os, re, pathlib
+v = lambda x: os.environ.get('MB_' + x, '').strip()
+p = pathlib.Path('/etc/monthly-backup/config.conf')
+old = {}
+if p.exists():
+    for line in p.read_text(encoding='utf-8').splitlines():
+        if '=' in line:
+            k, value = line.split('=', 1)
+            old[k] = value.strip().strip('"')
+t = v('run_time')
+if not re.fullmatch(r'(?:[01][0-9]|2[0-3]):[0-5][0-9]', t):
+    raise SystemExit('Ungueltige Uhrzeit / invalid time: ' + t)
+max_size = v('max_size') or old.get('MAX_ATTACHMENT_MB', '20')
+if not re.fullmatch(r'[0-9]{1,5}', max_size):
+    raise SystemExit('Ungueltige Groesse / invalid size: ' + max_size)
+fields = {
+    'SMTP_HOST': v('smtp_host'),
+    'SMTP_PORT': v('smtp_port'),
+    'SMTP_USER': v('smtp_user'),
+    'SMTP_PASSWORD': v('smtp_pass') or old.get('SMTP_PASSWORD', ''),
+    'SMTP_USE_TLS': 'true' if v('starttls') == 'true' else 'false',
+    'MAIL_FROM': v('mail_from') or old.get('MAIL_FROM', ''),
+    'MAIL_FROM_NAME': v('mail_from_name') or old.get('MAIL_FROM_NAME', ''),
+    'MAIL_TO': v('mail_to'),
+    'MAIL_SUBJECT': v('mail_subject'),
+    'MAX_ATTACHMENT_MB': max_size,
+    'GPG_RECIPIENT': v('gpg_recipient'),
+}
+for k, value in fields.items():
+    if '\n' in value or '\r' in value:
+        raise SystemExit('Invalid line break in ' + k)
+with open(os.environ['MB_TARGET'], 'w', encoding='utf-8') as f:
+    for k, value in fields.items():
+        f.write(k + '=' + value + '\n')
+d = pathlib.Path('/etc/systemd/system/monthly-backup.timer.d')
+d.mkdir(parents=True, exist_ok=True)
+(d / 'schedule.conf').write_text('[Timer]\nOnCalendar=\nOnCalendar=*-*-01 ' + t + ':00\n')
+PYCONF
+ chmod 600 "$tmp"
+ mv -f "$tmp" /etc/monthly-backup/config.conf
+ # Avoid retaining the password in debconf's database.
+ db_set monthly-backup-mailer/smtp_pass '' || true
+ db_stop
+ systemctl daemon-reload >/dev/null 2>&1 || true
+ systemctl enable --now monthly-backup.timer >/dev/null 2>&1 || true
+fi
+exit 0

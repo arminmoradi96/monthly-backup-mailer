@@ -1,0 +1,70 @@
+Template: monthly-backup-mailer/smtp_host
+Type: string
+Default: smtp.example.com
+Description: SMTP server:
+Description-de.UTF-8: SMTP-Server:
+
+Template: monthly-backup-mailer/smtp_port
+Type: string
+Default: 587
+Description: SMTP port:
+Description-de.UTF-8: SMTP-Port:
+
+Template: monthly-backup-mailer/smtp_user
+Type: string
+Description: SMTP username (empty = no login):
+Description-de.UTF-8: SMTP-Benutzer (leer = keine Anmeldung):
+
+Template: monthly-backup-mailer/smtp_pass
+Type: password
+Description: SMTP password (leave blank to keep the existing one):
+Description-de.UTF-8: SMTP-Passwort (leer lassen, um das vorhandene zu behalten):
+
+Template: monthly-backup-mailer/starttls
+Type: boolean
+Default: true
+Description: Use STARTTLS?
+Description-de.UTF-8: STARTTLS verwenden?
+
+Template: monthly-backup-mailer/mail_from
+Type: string
+Description: Sender email address:
+Description-de.UTF-8: Absender-E-Mail-Adresse:
+
+Template: monthly-backup-mailer/mail_from_name
+Type: string
+Description: Sender display name (optional):
+Description-de.UTF-8: Absendername (optional):
+
+Template: monthly-backup-mailer/mail_to
+Type: string
+Description: Recipient email address:
+Description-de.UTF-8: Empfänger-E-Mail-Adresse:
+
+Template: monthly-backup-mailer/mail_subject
+Type: string
+Default: Monatsbackup $(hostname)
+Description: Email subject:
+Description-de.UTF-8: E-Mail-Betreff:
+
+Template: monthly-backup-mailer/run_time
+Type: string
+Default: 03:00
+Description: Run time on the first day of each month (HH:MM):
+Description-de.UTF-8: Uhrzeit am Monatsersten (HH:MM):
+
+Template: monthly-backup-mailer/max_size
+Type: string
+Default: 20
+Description: Maximum attachment size in MB (0 = no limit):
+Description-de.UTF-8: Maximale Anhangsgröße in MB (0 = kein Limit):
+
+Template: monthly-backup-mailer/gpg_recipient
+Type: string
+Description: GPG key for encryption (key ID or email, empty = unencrypted):
+ If set, the backup is encrypted with this public key from root's GPG
+ keyring before it is sent. Requires the package gnupg.
+Description-de.UTF-8: GPG-Schlüssel zur Verschlüsselung (Schlüssel-ID oder E-Mail, leer = unverschlüsselt):
+ Wenn gesetzt, wird das Backup vor dem Versand mit diesem öffentlichen
+ Schlüssel aus dem GPG-Schlüsselbund von root verschlüsselt. Benötigt das
+ Paket gnupg.

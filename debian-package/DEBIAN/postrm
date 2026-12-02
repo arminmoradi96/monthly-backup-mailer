@@ -1,0 +1,9 @@
+#!/bin/sh
+set -e
+if [ "$1" = purge ]; then
+ rm -f /etc/monthly-backup/config.conf /etc/systemd/system/monthly-backup.timer.d/schedule.conf
+ rmdir /etc/systemd/system/monthly-backup.timer.d /etc/monthly-backup 2>/dev/null || true
+ if [ -f /usr/share/debconf/confmodule ]; then . /usr/share/debconf/confmodule; db_purge || true; db_stop || true; fi
+fi
+systemctl daemon-reload >/dev/null 2>&1 || true
+exit 0

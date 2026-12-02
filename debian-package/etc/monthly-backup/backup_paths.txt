@@ -1,0 +1,9 @@
+# Zu sichernde Pfade; eine Zeile pro Datei oder Verzeichnis, absolute Pfade.
+# Paths to back up; one file or directory per line, absolute paths.
+# Achtung: Konfigurationsdateien können Passwörter enthalten. Für solche
+# Pfade GPG-Verschlüsselung aktivieren (dpkg-reconfigure monthly-backup-mailer).
+# Warning: configuration files may contain passwords; enable GPG encryption.
+#
+# Beispiele / Examples:
+# /etc/keygen-mail
+# /usr/lib/keygen-mail
