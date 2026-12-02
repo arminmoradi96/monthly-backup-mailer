@@ -2,7 +2,7 @@
 
 Konfigurierbare Dateien und Verzeichnisse monatlich als ZIP per SMTP versenden.
 
-**Version:** 1.0.3  
+**Version:** 1.0.4  
 **System:** Debian 13 (trixie), Python 3, systemd, debconf  
 **Status:** Quellcode aus dem zuletzt getesteten Debian-Paket rekonstruiert; auf GitHub veröffentlicht, nicht live getestet.
 
@@ -15,18 +15,18 @@ Konfigurierbare Dateien und Verzeichnisse monatlich als ZIP per SMTP versenden.
 
 ## Download und Installation
 
-Fertiges Paket: [monthly-backup-mailer_1.0.3_all.deb](https://github.com/arminmoradi96/monthly-backup-mailer/releases/download/v1.0.3/monthly-backup-mailer_1.0.3_all.deb) aus dem [Release v1.0.3](https://github.com/arminmoradi96/monthly-backup-mailer/releases/tag/v1.0.3). Alle Versionen: [Releases](https://github.com/arminmoradi96/monthly-backup-mailer/releases).
+Fertiges Paket: [monthly-backup-mailer_1.0.4_all.deb](https://github.com/arminmoradi96/monthly-backup-mailer/releases/download/v1.0.4/monthly-backup-mailer_1.0.4_all.deb) aus dem [Release v1.0.4](https://github.com/arminmoradi96/monthly-backup-mailer/releases/tag/v1.0.4). Alle Versionen: [Releases](https://github.com/arminmoradi96/monthly-backup-mailer/releases).
 
 ```bash
-wget https://github.com/arminmoradi96/monthly-backup-mailer/releases/download/v1.0.3/monthly-backup-mailer_1.0.3_all.deb
-sudo apt install ./monthly-backup-mailer_1.0.3_all.deb
+wget https://github.com/arminmoradi96/monthly-backup-mailer/releases/download/v1.0.4/monthly-backup-mailer_1.0.4_all.deb
+sudo apt install ./monthly-backup-mailer_1.0.4_all.deb
 ```
 
 ## Paket bauen
 
 ```bash
 bash build-deb.sh
-sudo apt install ./dist/monthly-backup-mailer_1.0.3_all.deb
+sudo apt install ./dist/monthly-backup-mailer_1.0.4_all.deb
 ```
 
 Zum erneuten Einrichten:

@@ -1,6 +1,38 @@
 #!/bin/sh
 set -e
 . /usr/share/debconf/confmodule
+# Keep the installed configuration authoritative: load its current values
+# into debconf before asking, so that upgrades never overwrite them with
+# stale debconf answers and dpkg-reconfigure offers them as defaults.
+# Passwords are not loaded; a blank password keeps the existing one.
+if [ -r /etc/monthly-backup/config.conf ] && command -v python3 >/dev/null 2>&1; then
+  eval "$(python3 - <<'PYLOAD'
+import shlex
+def emit(key, value):
+    if value is not None and '\n' not in value:
+        print('db_set monthly-backup-mailer/' + key + ' ' + shlex.quote(value) + ' || true')
+import re
+d = {}
+for line in open('/etc/monthly-backup/config.conf', encoding='utf-8'):
+    if '=' in line and not line.lstrip().startswith('#'):
+        k, v = line.rstrip('\n').split('=', 1)
+        d[k.strip()] = v.strip().strip('"')
+for key, name in [('smtp_host', 'SMTP_HOST'), ('smtp_port', 'SMTP_PORT'), ('smtp_user', 'SMTP_USER'),
+                  ('mail_from', 'MAIL_FROM'), ('mail_from_name', 'MAIL_FROM_NAME'), ('mail_to', 'MAIL_TO'),
+                  ('mail_subject', 'MAIL_SUBJECT'), ('max_size', 'MAX_ATTACHMENT_MB'),
+                  ('gpg_recipient', 'GPG_RECIPIENT')]:
+    emit(key, d.get(name))
+if 'SMTP_USE_TLS' in d:
+    emit('starttls', 'true' if d['SMTP_USE_TLS'].lower() == 'true' else 'false')
+try:
+    m = re.search(r'^OnCalendar=\*-\*-01 ([0-2][0-9]:[0-5][0-9])', open(
+        '/etc/systemd/system/monthly-backup.timer.d/schedule.conf', encoding='utf-8').read(), re.M)
+    emit('run_time', m.group(1) if m else None)
+except OSError:
+    pass
+PYLOAD
+)" || true
+fi
 for key in smtp_host smtp_port smtp_user smtp_pass starttls mail_from mail_from_name mail_to mail_subject run_time max_size gpg_recipient; do
   db_input high "monthly-backup-mailer/$key" || true
   db_go || true

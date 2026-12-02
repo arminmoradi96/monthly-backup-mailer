@@ -14,7 +14,7 @@ from email.message import EmailMessage
 from email.utils import format_datetime, make_msgid, formataddr, parseaddr
 from pathlib import Path
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 CONFIG_FILE = "/etc/monthly-backup/config.conf"
 PATHS_FILE = "/etc/monthly-backup/backup_paths.txt"
 TMP_DIR = "/var/tmp"
